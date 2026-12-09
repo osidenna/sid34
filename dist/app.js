@@ -1,14 +1,14 @@
 (function () {
   'use strict';
 
-  const chapters = [window.SID34_CHAPTER_1, window.SID34_CHAPTER_2, window.SID34_CHAPTER_3].filter(Boolean);
+  const chapters = [window.SID34_CHAPTER_1, window.SID34_CHAPTER_2, window.SID34_CHAPTER_3, window.SID34_CHAPTER_4].filter(Boolean);
   // Chapitres publiés et chapitres annoncés « à venir » (copie étudiants : chapitre 2 sans contenu).
   const ready = chapters.filter(chapter => !chapter.comingSoon), soon = chapters.filter(chapter => chapter.comingSoon);
   // Date de la séance de chaque chapitre annoncé (sinon « À venir »).
-  const SESSION_DATES = {'02': '22 octobre', '03': '5 novembre', '04': '12 novembre', '05': '10 décembre'};
+  const SESSION_DATES = {'02': '22 octobre', '03': '5 novembre', '04': '10 décembre'};
   const soonBadge = chapter => '<span class="soon-badge">' + (SESSION_DATES[chapter.number] || 'À venir') + '</span>';
   // Chapitres suivants du programme, annoncés dans le menu et le plan.
-  const announced = [...soon, {number: '04', title: 'Agrégation'}, {number: '05', title: 'Cycle ML & Métriques d’évaluation'}];
+  const announced = [...soon, ...(chapters.some(c => c.number === '04') ? [] : [{number: '04', title: 'Agrégation'}]), {number: '05', title: 'Cycle ML & Métriques d’évaluation'}];
   const main = document.getElementById('main');
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('sidebar-backdrop');
@@ -28,7 +28,7 @@
   let tdTarget = '';
   const imageViewer = document.getElementById('image-viewer');
   const icon=(name)=>window.CourseIcons.icon(name);
-  const storyNames = {'svm-story':'SVMStory','regression-story':'RegressionStory','split-story':'SplitStory','logistic-story':'LogisticStory','animal-split-story':'AnimalSplitStory','logit-svm-story':'LogitSVMStory','bias-variance-story':'BiasVarianceStory','cv-story':'CVStory','multiclass-story':'MulticlassStory','linearity-story':'LinearityStory','linlog-story':'LinLogStory','pca-story':'PCAStory','acp-images-story':'ACPImagesStory','bce-story':'BCEStory','supervise-story':'SuperviseStory','loss-story':'LossStory','risk-story':'RiskStory','geometrie-story':'GeometryStory','distance-story':'DistanceStory','slack-story':'SlackStory','dual-story':'DualStory','nl-why-story':'NLWhyStory','tree-story':'TreeStory','tree-reg-story':'TreeRegStory','knn-story':'KnnStory','lift-story':'LiftStory','rbf-story':'RBFStory','kmeans-story':'KMeansStory','tsne-story':'TSNEStory'};
+  const storyNames = {'svm-story':'SVMStory','regression-story':'RegressionStory','split-story':'SplitStory','logistic-story':'LogisticStory','animal-split-story':'AnimalSplitStory','logit-svm-story':'LogitSVMStory','bias-variance-story':'BiasVarianceStory','cv-story':'CVStory','multiclass-story':'MulticlassStory','linearity-story':'LinearityStory','linlog-story':'LinLogStory','pca-story':'PCAStory','acp-images-story':'ACPImagesStory','bce-story':'BCEStory','supervise-story':'SuperviseStory','loss-story':'LossStory','risk-story':'RiskStory','geometrie-story':'GeometryStory','distance-story':'DistanceStory','slack-story':'SlackStory','dual-story':'DualStory','nl-why-story':'NLWhyStory','tree-story':'TreeStory','tree-reg-story':'TreeRegStory','knn-story':'KnnStory','lift-story':'LiftStory','rbf-story':'RBFStory','kmeans-story':'KMeansStory','tsne-story':'TSNEStory','ens-boot-story':'EnsBootStory','ens-forest-story':'EnsForestStory','ens-golf-story':'EnsGolfStory'};
   const plain = value => window.SID34Math ? window.SID34Math.plain(value) : String(value || '');
   const mathIn = root => { if (window.SID34Math) window.SID34Math.render(root); return root; };
   const mathLive = root => { if (window.SID34Math) { window.SID34Math.render(root); window.SID34Math.observe(root); } return root; };
@@ -93,7 +93,7 @@
     const plural = (n, word) => n + ' ' + word + (n > 1 ? 's' : '');
     const total = {lessons: allLessons.length, slides: chapters.reduce((s, c) => s + c.slideCount, 0), experiments: allLessons.reduce((s, x) => s + experiments(x.lesson), 0), quiz: allLessons.reduce((s, x) => s + (teaching ? teaching.pitfallCount(x.chapter.id + '/' + x.lesson.id) : 0), 0), td: teaching ? Object.values(teaching.td).flat().length : 0};
     main.innerHTML = '<div class="content"><header class="lesson-header"><div class="eyebrow">Apprentissage statistique · 2026–2027</div><h1>Le plan du cours</h1></header>' + resumeCard() +
-      ready.map(chapter => '<section class="plan-chapter"><div class="plan-chapter-head"><span class="chapter-number">' + escape(chapter.number) + '</span><div><h2><a href="' + lessonURL(chapter, chapter.lessons[0]) + '">' + escape(chapter.title) + '</a></h2><p>' + escape(chapter.subtitle) + '</p><p class="lesson-count">' + chapter.lessons.length + ' parties · ' + chapter.duration + ' min · <a class="text-button" href="' + chapterPDF(chapter) + '" download>Notes PDF</a>' + (window.SID34TD?.sheets?.[chapter.id] ? ' · <a class="text-button" href="#td/' + chapter.id + '">TD</a>' : '') + '</p></div></div>' +
+      ready.map(chapter => '<section class="plan-chapter"><div class="plan-chapter-head"><span class="chapter-number">' + escape(chapter.number) + '</span><div><h2><a href="' + lessonURL(chapter, chapter.lessons[0]) + '">' + escape(chapter.title) + '</a></h2><p>' + escape(chapter.subtitle) + '</p><p class="lesson-count">' + (SESSION_DATES[chapter.number] ? 'Séance du ' + SESSION_DATES[chapter.number] + ' · ' : '') + chapter.lessons.length + ' parties · ' + chapter.duration + ' min · <a class="text-button" href="' + chapterPDF(chapter) + '" download>Notes PDF</a>' + (window.SID34TD?.sheets?.[chapter.id] ? ' · <a class="text-button" href="#td/' + chapter.id + '">TD</a>' : '') + '</p></div></div>' +
         '<ol class="plan-lessons">' + chapter.lessons.map((lesson, i) => {
           const key = chapter.id + '/' + lesson.id, n = experiments(lesson), q = teaching ? teaching.pitfallCount(key) : 0;
           const count=window.SID34_CLASSROOM.entries(chapter).filter(entry=>entry.lesson===lesson).length;

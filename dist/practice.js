@@ -257,11 +257,33 @@
     q('Peut-on conclure que deux amas très éloignés sur une carte t-SNE sont très différents ?', [ok('Non : la distance entre amas ne s’interprète pas'), no('Oui, plus ils sont loin, plus ils diffèrent', 'Changez le tirage : leur position change.'), no('Oui, à condition que la perplexité soit grande', 'Même alors, on reste prudent.')])
   ];
 
+  // Chapitre 4 · Agrégation (questions reprises du CM 6 de MLF110).
+  CHECKS['ens-principes'] = [
+    q('Les M modèles sont identiques (ρ = 1). Que vaut la variance de leur moyenne ?', [ok('σ² : la moyenne n’apporte rien'), no('σ²/M : elle est divisée par M', 'C’est le cas de modèles indépendants (ρ = 0). Ici ils font tous la même erreur.'), no('0 : les erreurs s’annulent', 'Des modèles identiques se trompent tous dans le même sens.')], 'Avec ρ = 1, il reste ρσ² = σ² : des modèles identiques se trompent ensemble. D’où l’importance de la diversité.'),
+    q('Quel modèle profite le plus de l’agrégation ?', [ok('Un arbre de décision profond'), no('Une régression linéaire', 'Modèle stable : changer quelques points bouge peu la droite ; les copies seraient presque identiques.'), no('Un k-NN avec un grand k', 'Un grand k lisse déjà beaucoup : modèle stable, peu de gain.')], 'Un arbre profond est instable : forte variance, donc beaucoup à gagner en moyennant.')
+  ];
+  CHECKS['ens-bagging'] = [
+    q('Le bagging réduit surtout…', [ok('la variance'), no('le biais', 'La moyenne de modèles de même biais garde ce biais ; réduire le biais, c’est plutôt le boosting.'), no('le temps de calcul', 'Au contraire : il faut entraîner B modèles.')], 'Chaque modèle a le même biais, mais leurs fluctuations se compensent dans la moyenne.'),
+    q('Une forêt aléatoire, c’est du bagging d’arbres plus…', [ok('du hasard en plus : les θₖ randomisent chaque arbre'), no('des arbres moins profonds', 'Les arbres d’une forêt sont en général profonds ; c’est la moyenne qui réduit leur variance.'), no('un vote pondéré par la qualité de chaque arbre', 'Ça ressemble à AdaBoost. Dans une forêt, chaque arbre a une voix.')], 'En plus du bootstrap, chaque arbre ne teste qu’un tirage des variables à chaque nœud : les arbres diffèrent davantage, ρ baisse.')
+  ];
+  CHECKS['ens-adaboost'] = [
+    q('Après un tour d’AdaBoost, que deviennent les poids des exemples mal classés ?', [ok('Ils augmentent'), no('Ils diminuent', 'C’est le sort des exemples bien classés.'), no('Ils restent égaux', 'Alors tous les classifieurs apprendraient la même chose : pas de boosting.')], 'Le classifieur suivant doit se concentrer sur ce que le précédent a raté.'),
+    q('Un classifieur faible a une erreur pondérée ε = 0,5. Quel poids α reçoit-il dans le vote ?', [ok('α = 0 : il ne fait pas mieux que le hasard'), no('α = 0,5', 'α n’est pas l’erreur : calculez ½ ln((1 − ε)/ε).'), no('α = 1', '(1 − 0,5)/0,5 = 1 et ln 1 = 0.')], 'α = ½ ln(0,5/0,5) = ½ ln 1 = 0 : un pile ou face n’a aucune voix.')
+  ];
+  CHECKS['ens-gradient'] = [
+    q('Qu’apprend chaque nouvel arbre du gradient boosting ?', [ok('Ce qui reste à corriger : les résidus'), no('Les données d’origine, avec des poids', 'Ça, c’est AdaBoost.'), no('Un échantillon bootstrap des données', 'Ça, c’est le bagging : arbres indépendants, pas séquentiels.')], 'Comme le golfeur : chaque coup part de là où est la balle. Ici −4, −2, 0, 6 puis −3, −1, 1, 3.'),
+    q('Avec λ = 1, que devient la correction d’une feuille XGBoost qui contient une seule maison d’erreur +6 ?', [ok('3 : 6 ÷ (1 + 1)'), no('6 : la moyenne de ses erreurs', 'C’est la valeur du gradient boosting sans λ.'), no('5 : 6 − λ', 'λ s’ajoute au dénominateur, il ne se soustrait pas.')], 'XGBoost divise par (nombre de points + λ) : une feuille fondée sur un seul point est fortement freinée.')
+  ];
+  CHECKS['ens-agregation'] = [
+    q('Vos données sont très bruitées (beaucoup d’étiquettes fausses). Que choisir ?', [ok('Le bagging ou une forêt aléatoire'), no('Le boosting', 'Il augmente le poids des exemples mal classés… y compris les étiquettes fausses.'), no('Peu importe, ils se valent', 'Sensibilité au bruit faible pour le bagging, élevée pour le boosting.')], 'Chaque arbre voit le bruit autrement et la moyenne l’atténue.'),
+    q('Quand un vote de plusieurs classifieurs aide-t-il le moins ?', [ok('Quand les modèles sont très corrélés'), no('Quand les modèles sont de natures différentes', 'C’est justement ce qui crée de la diversité.'), no('Quand chaque modèle est seulement un peu meilleur que le hasard', 'C’est le cas du boosting, qui fonctionne très bien.')], 'Des modèles qui se trompent ensemble votent ensemble : ρ ≈ 1, rien à gagner.')
+  ];
+
   function check(host, chapter, lesson) {
     const own = CHECKS[lesson.id];
     if (!host || !own) return;
     // Révision espacée : la question nouvelle d'une partie située deux parties plus tôt.
-    const all = [window.SID34_CHAPTER_1, window.SID34_CHAPTER_2, window.SID34_CHAPTER_3].filter(Boolean).flatMap(c => c.lessons);
+    const all = [window.SID34_CHAPTER_1, window.SID34_CHAPTER_2, window.SID34_CHAPTER_3, window.SID34_CHAPTER_4].filter(Boolean).flatMap(c => c.lessons);
     const at = all.findIndex(l => l.id === lesson.id), backLesson = at >= 2 ? all[at - 2] : null, back = backLesson?.id;
     // Ordre des choix mélangé de façon stable (la bonne réponse n'est pas toujours A).
     const shuffle = x => { const n = x.choices.length, r = [...x.prompt].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % n; return {...x, choices: x.choices.map((_, k) => x.choices[(k + r) % n])}; };
