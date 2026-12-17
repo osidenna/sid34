@@ -1,14 +1,14 @@
 (function () {
   'use strict';
 
-  const chapters = [window.SID34_CHAPTER_1, window.SID34_CHAPTER_2, window.SID34_CHAPTER_3, window.SID34_CHAPTER_4].filter(Boolean);
+  const chapters = [window.SID34_CHAPTER_1, window.SID34_CHAPTER_2, window.SID34_CHAPTER_3, window.SID34_CHAPTER_4, window.SID34_CHAPTER_5].filter(Boolean);
   // Chapitres publiés et chapitres annoncés « à venir » (copie étudiants : chapitre 2 sans contenu).
   const ready = chapters.filter(chapter => !chapter.comingSoon), soon = chapters.filter(chapter => chapter.comingSoon);
   // Date de la séance de chaque chapitre annoncé (sinon « À venir »).
   const SESSION_DATES = {'02': '22 octobre', '03': '5 novembre', '04': '10 décembre'};
   const soonBadge = chapter => '<span class="soon-badge">' + (SESSION_DATES[chapter.number] || 'À venir') + '</span>';
   // Chapitres suivants du programme, annoncés dans le menu et le plan.
-  const announced = [...soon, ...(chapters.some(c => c.number === '04') ? [] : [{number: '04', title: 'Agrégation'}]), {number: '05', title: 'Cycle ML & Métriques d’évaluation'}];
+  const announced = [...soon, ...(chapters.some(c => c.number === '04') ? [] : [{number: '04', title: 'Agrégation'}]), ...(chapters.some(c => c.number === '05') ? [] : [{number: '05', title: 'Cycle ML & Métriques d’évaluation'}])];
   const main = document.getElementById('main');
   const sidebar = document.getElementById('sidebar');
   const backdrop = document.getElementById('sidebar-backdrop');
@@ -48,6 +48,7 @@
   }
 
   function lessonURL(chapter, lesson) {
+    if (chapter.deck) return chapter.deck + '#p' + lesson.deckPart;   // chapitre en diapositives (cm05.html)
     return '#' + chapter.id + '/' + lesson.id;
   }
 
@@ -295,6 +296,7 @@
   }
 
   function renderLesson(chapter, lesson) {
+    if (chapter.deck) { window.location.replace(lessonURL(chapter, lesson)); return; }
     current = {chapter, lesson};
     const index = chapter.lessons.indexOf(lesson);
     const flatIndex = allLessons.findIndex(item => item.chapter.id === chapter.id && item.lesson.id === lesson.id);

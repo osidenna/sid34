@@ -83,10 +83,18 @@
           [R`\(h_3\) avec \(\theta_3\)`, '1, 3, 3, 5, 2', 'âge, poids', 'âge ≤ 6']]),
         C('À retenir', R`<p>Même algorithme, mêmes données de départ, mais des \(\theta_k\) différents : des arbres différents, donc des erreurs peu corrélées. « i.i.d. » : chaque arbre tire son \(\theta_k\) avec le même dé, indépendamment des autres.</p>`)]),
       S('rf-vote', 'Forêt aléatoire : le vote', [
-        P(R`<p>Chaque arbre attribue un vote unitaire à la classe la plus populaire pour l’entrée \(\mathbf x\).</p>`),
-        FIG('foret-vote.png', 'Une nouvelle instance x parcourt chaque arbre ; les votes des arbres donnent la classe prédite'),
-        F(R`\hat y=\arg\max_{\lambda_i}\sum_{k=1}^{L}I\big(h_k(\mathbf x)=\lambda_i\big)`, 'λᵢ est une classe possible (ici chat ou chien), rien à voir avec le λ de Ridge ou de XGBoost. I(…) vaut 1 si l’arbre k vote pour cette classe, 0 sinon. La somme compte les voix ; argmax garde la classe qui en a le plus.'),
-        C('À retenir', '<p>5 arbres votent chat, chat, chien, chat, chien. Chat : 3 voix ; chien : 2 voix ⇒ la forêt prédit <strong>chat</strong>.</p>')]),
+        P(R`<p>Chaque arbre attribue un vote unitaire à la classe la plus populaire pour l’entrée \(\mathbf x\).</p><p>Ici, \(\lambda\) <strong>désigne une classe</strong> : \(\lambda_1=\) chat, \(\lambda_2=\) chien. (Rien à voir avec le \(\lambda\) de Ridge ou de XGBoost.)</p>`),
+        FIG('foret-vote.png', 'Une nouvelle instance x parcourt chaque arbre ; les votes des arbres donnent la classe prédite')]),
+      S('rf-vote-compte', 'Le vote, compté à la main', [
+        P(R`<p>5 arbres (\(L=5\)) regardent le même animal \(\mathbf x\). \(I(\dots)\) vaut <strong>1</strong> si l’arbre vote pour la classe, <strong>0</strong> sinon.</p>`),
+        T(['Arbre', R`Vote \(h_k(\mathbf x)\)`, R`\(I(h_k(\mathbf x)=\lambda_1)\) : chat ?`, R`\(I(h_k(\mathbf x)=\lambda_2)\) : chien ?`], [
+          [R`\(h_1\)`, 'chat', '1', '0'],
+          [R`\(h_2\)`, 'chat', '1', '0'],
+          [R`\(h_3\)`, 'chien', '0', '1'],
+          [R`\(h_4\)`, 'chat', '1', '0'],
+          [R`\(h_5\)`, 'chien', '0', '1'],
+          [R`\(\sum_{k=1}^{5}\)`, 'nombre de voix', '3', '2']]),
+        F(R`\hat y=\arg\max_{\lambda_i}\sum_{k=1}^{L}I\big(h_k(\mathbf x)=\lambda_i\big)=\lambda_1=\text{chat}`, 'La somme compte les voix de chaque classe (dernière ligne) ; argmax garde la classe qui en a le plus : 3 > 2.')]),
       S('rf-tirage', 'Forêt aléatoire : le tirage', [
         P(ul([R`Problème : on ne contrôle pas la taille de \(\mathcal D_k\)`, R`Solution : tirer aléatoirement \(p\) instances de \(\mathcal D\), avec \(p&lt;n\)`, R`Problème : la diversité est inversement proportionnelle à \(p\)`, R`Solution : tirer aléatoirement <strong>avec remise</strong> \(p\) instances de \(\mathcal D\)`])),
         FIG('foret-tirage.png', 'Tirage avec remise de p instances de D vers D_k')]),

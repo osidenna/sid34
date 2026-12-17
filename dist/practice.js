@@ -278,12 +278,11 @@
     q('Vos données sont très bruitées (beaucoup d’étiquettes fausses). Que choisir ?', [ok('Le bagging ou une forêt aléatoire'), no('Le boosting', 'Il augmente le poids des exemples mal classés… y compris les étiquettes fausses.'), no('Peu importe, ils se valent', 'Sensibilité au bruit faible pour le bagging, élevée pour le boosting.')], 'Chaque arbre voit le bruit autrement et la moyenne l’atténue.'),
     q('Quand un vote de plusieurs classifieurs aide-t-il le moins ?', [ok('Quand les modèles sont très corrélés'), no('Quand les modèles sont de natures différentes', 'C’est justement ce qui crée de la diversité.'), no('Quand chaque modèle est seulement un peu meilleur que le hasard', 'C’est le cas du boosting, qui fonctionne très bien.')], 'Des modèles qui se trompent ensemble votent ensemble : ρ ≈ 1, rien à gagner.')
   ];
-
   function check(host, chapter, lesson) {
     const own = CHECKS[lesson.id];
     if (!host || !own) return;
     // Révision espacée : la question nouvelle d'une partie située deux parties plus tôt.
-    const all = [window.SID34_CHAPTER_1, window.SID34_CHAPTER_2, window.SID34_CHAPTER_3, window.SID34_CHAPTER_4].filter(Boolean).flatMap(c => c.lessons);
+    const all = [window.SID34_CHAPTER_1, window.SID34_CHAPTER_2, window.SID34_CHAPTER_3, window.SID34_CHAPTER_4, window.SID34_CHAPTER_5].filter(Boolean).flatMap(c => c.lessons);
     const at = all.findIndex(l => l.id === lesson.id), backLesson = at >= 2 ? all[at - 2] : null, back = backLesson?.id;
     // Ordre des choix mélangé de façon stable (la bonne réponse n'est pas toujours A).
     const shuffle = x => { const n = x.choices.length, r = [...x.prompt].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 9973, 7) % n; return {...x, choices: x.choices.map((_, k) => x.choices[(k + r) % n])}; };
